@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="ja" class="launch-pending">
+<head>
+  <meta charset="utf-8"><meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#782b22">
+  <title>娯楽場 | 御招待券</title>
+  <link rel="stylesheet" href="css/style.css?v=197">
+  <link rel="stylesheet" href="css/flyer.css?v=187">
+  <link rel="stylesheet" href="css/audio-199.css?v=199">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/",
+      "mindar-image-three": "https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-three.prod.js"
+    }
+  }
+  </script>
+  <script defer src="js/ticket-config.js?v=200"></script>
+  <script defer src="js/creators.js?v=200"></script>
+  <style>html.launch-pending body > :not(#launch-screen):not(script){display:none!important} #launch-screen[hidden]{display:none!important}</style>
+  <link rel="stylesheet" href="css/launch.css?v=189">
+  <script defer src="js/identity.js?v=196"></script>
+  <script defer src="js/config-check.js?v=200"></script>
+  <script defer src="js/launch.js?v=200"></script>
+</head>
+<body>
+  <main id="launch-screen" class="launch-screen" aria-labelledby="launch-title">
+    <article class="launch-paper">
+      <p class="launch-eyebrow">学園祭 特別企画</p>
+      <p class="launch-brand">娯楽場</p>
+      <div class="launch-ornament" aria-hidden="true">◆ ◈ ◆</div>
+      <p id="launch-kicker" class="launch-kicker">御入場のご案内</p>
+      <h1 id="launch-title">公開状況を確認中…</h1>
+      <p id="launch-message" role="status" aria-live="polite">ただいま準備を確認しております。</p>
+      <p id="launch-date" hidden></p>
+      <p id="launch-countdown" hidden></p>
+      <button id="launch-retry" type="button" class="launch-retry" hidden>公開状況を再確認する</button>
+      <p class="launch-foot">遊戯場所　504教室</p>
+      <noscript>JavaScriptを有効にしてご覧ください。</noscript>
+    </article>
+  </main>
+  <main id="entrance" class="entrance">
+    <article class="ticket">
+      <div class="ticket-inner">
+        <div class="eyebrow">学園祭 特別御招待券</div>
+        <h1>娯楽場</h1>
+        <div class="ornament"><i></i><span>◆</span><i></i></div>
+        <p class="welcome">ようこそ。<br>もう一つの娯楽場へ。</p>
+        <p class="tagline">紙の向こうに、遊びの世界。</p>
+        <section id="ticket-number-box" class="ticket-number-box" aria-label="御招待番号">
+          <div class="ticket-number-label">御 招 待 番 号</div>
+          <div id="ticket-number" class="ticket-number" aria-live="polite">No. ----</div>
+          <p id="ticket-number-status" role="status">番号を確認中…</p>
+          <button type="button" id="ticket-retry" class="ticket-retry" hidden>番号を再確認する</button>
+          <div id="ticket-prize" class="ticket-prize" hidden>
+            <strong id="ticket-prize-title">特別御招待券</strong>
+            <p id="ticket-prize-message">下のボタンを押してください。</p>
+            <button type="button" id="ticket-claim-open" class="ticket-claim-open" aria-expanded="false" aria-controls="ticket-code-box" hidden>おめでとうございます！</button>
+            <div id="ticket-code-box" hidden>
+              <p>504教室のスタッフにQRを提示してください。</p>
+              <div>景品引換確認コード（QRが読めない場合）<b id="ticket-code"></b></div>
+              <p>引換はQR・確認コードのいずれかで1回限りです。</p>
+            </div>
+          </div>
+        </section>
+        <div class="perforation"></div>
+        <p class="small">御入場後、デジタルチラシをご覧ください。<br>遊戯の詳細とAR体験をお楽しみいただけます。</p>
+        <button id="enter" class="primary">入 場 す る</button>
+        <p id="entrance-status" role="status" class="small" hidden></p>
+        <div class="ticket-footer"><span>遊戯場所　504教室</span><span>御一名様</span></div>
+      </div>
+    </article>
+    <button id="preview" class="developer" hidden>開発用プレビュー（認識なし）</button>
+  </main>
+
+  <main id="digital-flyer" class="flyer-page" hidden aria-label="デジタルチラシ">
+    <header class="flyer-header">
+      <button id="flyer-back" class="flyer-nav">‹ 招待券</button>
+      <button id="flyer-sound" class="flyer-nav" type="button" aria-pressed="false">音声 OFF</button>
+    </header>
+    <div class="flyer-book" id="flyer-book">
+      <div class="digital-poster flyer-sheet" id="flyer-page1">
+        <img src="assets/images/ar1-poster.webp" alt="娯楽場 御遊戯案内。左右スワイプで遊戯一覧へ。遊戯名には秘密が隠されています。詳細を見るから紙のチラシを読み込んで特別な遊戯を体験。" draggable="false">
+      </div>
+      <div class="digital-poster flyer-sheet" id="flyer-page2" hidden>
+        <img src="assets/images/ar2-poster.webp" alt="娯楽場 遊戯一覧：クレーンゲーム、モグラたたき、シューティングゲーム、ぴょんこ大戦争、トランプ＆UNO、シークレット遊戯" draggable="false">
+        <button class="creator-hit" data-creator="crane" aria-label="クレーンゲームの制作者">クレーンゲーム</button>
+        <button class="creator-hit" data-creator="mole" aria-label="モグラたたきの制作者">モグラたたき</button>
+        <button class="creator-hit" data-creator="shooting" aria-label="シューティングゲームの制作者">シューティングゲーム</button>
+        <button class="creator-hit" data-creator="pyonko" aria-label="ぴょんこ大戦争の制作者">ぴょんこ大戦争</button>
+        <button id="open-ar" class="flyer-hit" aria-label="詳細を見る：ARカメラを起動">詳細を見る</button>
+      </div>
+    </div>
+    <p id="flyer-page-note" class="flyer-hint">遊戯内容は第二頁をご覧ください。</p>
+    <nav class="flyer-pagination" aria-label="チラシの頁操作">
+      <button id="flyer-prev" class="primary" type="button" hidden>◀　前の頁へ</button>
+      <button id="flyer-next" class="primary" type="button">次の頁へ　▶</button>
+      <div class="flyer-dots"><button data-page="1" aria-label="第一頁" aria-current="page"></button><button data-page="2" aria-label="第二頁"></button></div>
+      <p id="flyer-page-number" role="status">第壱頁 ／ 全二頁</p>
+    </nav>
+    <div id="resume-box" class="resume-box" hidden>
+      <p id="resume-info" role="status">前回の続きがあります。</p>
+      <button id="resume-ar" class="primary">前回のAR体験を再開する</button>
+      <button id="resume-reset" class="flyer-nav">新しく抽選する</button>
+    </div>
+    <p id="flyer-ar-hint" class="flyer-hint" hidden>「詳細を見る」を押すとカメラが起動します。<br>お手元の紙のチラシをご用意ください。</p>
+    <p class="flyer-hint flyer-audio-note">音声をONにすると、より一層お楽しみいただけます。</p>
+  </main>
+
+  <section id="stage" hidden aria-label="AR体験">
+    <div id="camera"></div>
+    <div id="preview-area" hidden>
+      <div id="poster-wrap">
+        <img id="preview-image" src="assets/images/ar2-poster.webp" alt="AR用チラシ">
+        <div id="preview-panel" hidden>
+          <h2 id="panel-title"></h2>
+          <div id="panel-media"></div>
+          <p id="panel-message"></p>
+        </div>
+      </div>
+    </div>
+
+    <header class="hud">
+      <button id="exit" aria-label="デジタルチラシに戻る">‹ 戻る</button>
+      <span id="status" role="status">準備中…</span>
+    </header>
+
+    <div id="guide" class="guide">
+      <span></span>
+      <p>紙のチラシにカメラをかざしてください</p>
+    </div>
+
+    <div id="error" class="error" hidden>
+      <h2>入場できませんでした</h2>
+      <p id="error-message"></p>
+      <button id="error-back" class="primary">チラシに戻る</button>
+    </div>
+  </section>
+
+  <aside id="play-controls" hidden aria-label="遊戯の操作">
+    <div id="play-info" role="status"></div>
+    <div id="play-progress" role="progressbar" aria-label="再生進捗" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+    <div class="play-row">
+      <button id="sound">音声 OFF</button>
+      <button id="skip">スキップ</button>
+      <button id="replay" hidden>もう一度</button>
+      <button id="again">別の遊戯</button>
+      <button id="back">戻る</button>
+    </div>
+    <div id="collection"></div>
+  </aside>
+
+  <dialog id="creator-dialog" aria-labelledby="creator-game">
+    <div class="creator-paper">
+      <p class="creator-eyebrow">◆　遊 戯 制 作 者　◆</p>
+      <h2 id="creator-game"></h2>
+      <p class="creator-label">制 作</p>
+      <p id="creator-name"></p>
+      <button id="creator-close" class="primary" type="button">閉じる</button>
+    </div>
+  </dialog>
+  <div id="video-source" aria-hidden="true"></div>
+  <script>
+    // main.js が読み込めない場合でも招待券からチラシへ移動できる。
+    document.getElementById('enter').addEventListener('click', function () {
+      if (document.documentElement.classList.contains('launch-pending') || this.onclick) return;
+      document.getElementById('entrance').hidden = true;
+      document.getElementById('digital-flyer').hidden = false;
+    });
+    document.getElementById('flyer-back').addEventListener('click', function () {
+      if (document.documentElement.classList.contains('launch-pending') || this.onclick) return;
+      document.getElementById('digital-flyer').hidden = true;
+      document.getElementById('entrance').hidden = false;
+    });
+    document.getElementById('open-ar').addEventListener('click', function () {
+      if (document.documentElement.classList.contains('launch-pending') || this.onclick) return;
+      document.getElementById('flyer-ar-hint').textContent = 'js/main.js を読み込めません。ファイル名と保存場所を確認してください。';
+    });
+  </script>
+</body>
+</html>
