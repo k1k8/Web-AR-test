@@ -1,14 +1,15 @@
+// Ver.2.0.4: ベイブレード シークレット遊戯
 // Ver.1.9.3: 教室写真ルーレット→選ばれた遊戯へズーム。
 // Ver.1.9.2: シューティング・モグラたたきは操作ボタンで実写映像を開始。
 // Ver.1.8.5: 2頁チラシと音声設定を連動。
 // Ver.1.8.3: クレーン動画を操作型ゲームに置換。紙認識後の固定表示を維持。
 // Ver.1.6.4: 招待券は外部モジュールがなくても操作できる。
-let games, choose, availableOriginal, cardRun, cardFrame, paintCard, createRoomRoulette, spotFor, ROOM_DURATION;
+let games, choose, availableOriginal, cardRun, cardFrame, paintCard, createRoomRoulette, spotFor, ROOM_DURATION, createBeyblade;
 let dependencies;
 function loadDependencies() {
   if (!dependencies) dependencies = Promise.all([
-    import('./games.js?v=199'), import('./cards.js'), import('./room-roulette.js?v=199')
-  ]).then(([g,c,r]) => {
+    import('./games.js?v=199'), import('./cards.js'), import('./room-roulette.js?v=202'), import('./beyblade.js?v=204')
+  ]).then(([g,c,r,b]) => {
     if (!g.games || typeof g.choose !== 'function' || typeof g.availableOriginal !== 'function' ||
         typeof c.cardRun !== 'function' || typeof c.cardFrame !== 'function' || typeof c.paintCard !== 'function') {
       throw new Error('games.js または cards.js が古いバージョンです。Ver.1.6 のファイルを使用してください。');
@@ -16,6 +17,7 @@ function loadDependencies() {
     ({ games, choose, availableOriginal } = g);
     ({ cardRun, cardFrame, paintCard } = c);
     ({ createRoomRoulette, spotFor, ROOM_DURATION } = r);
+    ({ createBeyblade } = b);
   }).catch(err => {
     dependencies = null;
     throw new Error('遊戯データを読み込めません。js/games.js と js/cards.js の配置・バージョンを確認してください。詳細: ' + err.message);
@@ -46,14 +48,14 @@ const state = {
 };
 
 const seen = { original: new Set(), cards: new Set(), secret: new Set() };
-const SECRET_GAME = { name: 'シークレット演出', seconds: 6, effect: 'secret' };
+const SECRET_GAME = { name: 'ベイブレード', seconds: 22, effect: 'beyblade' };
 
 let current = null;
 let serial = 0;
 let lastFrame = 0;
 let sound = false;
 let musicVolume=20;
-const musicKey='gorakujou-demo201-bgm-volume-v1';
+const musicKey=window.GORAKUJOU_TICKET_CONFIG?.demo===true?'gorakujou-demo201-bgm-volume-v1':'gorakujou-bgm-volume-v1';
 try{const v=localStorage.getItem(musicKey);if(v!==null&&Number.isFinite(Number(v)))musicVolume=Math.max(0,Math.min(100,Number(v)));}catch{}
 const musicInputs=[];
 function addVolume(after){const label=document.createElement('label');label.className='bgm199-volume';const title=document.createElement('span');title.textContent='BGM音量';const input=document.createElement('input');input.type='range';input.min='0';input.max='100';input.step='5';input.value=String(musicVolume);input.setAttribute('aria-label','BGM音量');const value=document.createElement('output');value.textContent=musicVolume+'%';label.append(title,input,value);after.after(label);musicInputs.push({input,value,label});input.addEventListener('input',()=>{musicVolume=Number(input.value);try{localStorage.setItem(musicKey,String(musicVolume));}catch{}syncMusic();if(sound)window.GorakujouSE?.unlock();});}
@@ -263,6 +265,7 @@ window.addEventListener('message', event => {
 function stopMedia() {
   if(current)window.GorakujouSE?.stop();
   current?.room?.remove();
+  current?.bey?.dispose();
   removeCrane(current);
   state.tracker?.presentation?.clear?.();
   if (current?.video) {
@@ -295,6 +298,7 @@ function syncPlayback() {
     $('play-info').textContent = c.game.name + (c.game.device ? ` ／ ${c.game.device}` : '');
   }
 
+  if (c.bey) { if(state.tracking && !document.hidden && c.phase==='playing') c.bey.resume(); else c.bey.pause(); }
   if (!v) return;
   if (waitsForAction(c)) {
     v.pause();
@@ -321,6 +325,7 @@ function finish(completed = true) {
   current.completed = completed && !current.failed;
   if(current.completed && !current.restoreDone && current.effect!=='crane' && !current.pyonkoCelebrated)se('fanfare');
   current.video?.pause();
+  current.bey?.complete();
   current.spawnButton?.remove();
   if (current.effect === 'crane') {
     removeCrane(current);
@@ -422,6 +427,11 @@ function reveal() {
     return;
   }
 
+  if(c.effect==='beyblade'){
+    c.bey=createBeyblade({root:$('panel-media'),sound,onFinish:ok=>{if(current===c&&c.phase==='playing')finish(ok);},onProgress:p=>{if(current===c)progress(p);},se});
+    message('ゴーシュート！で青いコマを操作しよう');
+    saveState(true);return;
+  }
   if (c.effect === 'secret') {
     if (fixedDisplay()) {
       const box = document.createElement('p');
@@ -587,8 +597,8 @@ async function startRandomExperience() {
       const forced = originalReady.find(g => g.effect === key || g.file === `${key}.mp4`);
       if (forced) { begin('original', forced, resumeSnapshot?.name === forced.name ? resumeSnapshot : null); return; }
     }
-    if (dev && ['cards','secret'].includes(params.get('game'))) {
-      const cat=params.get('game');const forced=cat==='cards'?games.cards[0]:SECRET_GAME;
+    if ((dev || (config.demo===true && config.event==='gorakujou-demo-201')) && ['cards','secret','beyblade'].includes(params.get('game'))) {
+      const cat=params.get('game')==='cards'?'cards':'secret';const forced=cat==='cards'?games.cards[0]:SECRET_GAME;
       begin(cat,forced,resumeSnapshot?.name===forced.name?resumeSnapshot:null);return;
     }
     if (resumeSnapshot?.name) {
@@ -775,6 +785,7 @@ function tick(now) {
     return;
   }
 
+  if(c.bey){c.bey.update(dt);return;}
   if (c.video) {
     const v = c.video;
     if (Number.isFinite(v.duration) && v.duration > 0) progress(v.currentTime / v.duration);
@@ -842,6 +853,7 @@ function setSound(value) {
   window.GorakujouFlyer?.syncSound(sound);
   saveState(true);
   $('sound').textContent = sound ? '音声 ON' : '音声 OFF';
+  current?.bey?.setSound(sound);
   if (current?.video) {
     current.video.muted = !sound;
     syncPlayback();
@@ -851,7 +863,7 @@ $('sound').onclick = ticketSound.onclick = () => setSound(!sound);
 window.addEventListener('resize', layoutPreview);
 let wasVisible = !document.hidden;
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden && wasVisible) { saveState(true); current?.video?.pause(); }
+  if (document.hidden && wasVisible) { saveState(true); current?.video?.pause(); current?.bey?.pause(); }
   syncMusic();
   if (!document.hidden) { lastFrame = performance.now(); syncPlayback(); }
   wasVisible = !document.hidden;
