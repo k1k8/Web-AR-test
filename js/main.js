@@ -1,4 +1,4 @@
-// Ver.2.0.4: ベイブレード シークレット遊戯
+// Ver.2.0.5: 黒い靄の解放・実写バトル直結
 // Ver.1.9.3: 教室写真ルーレット→選ばれた遊戯へズーム。
 // Ver.1.9.2: シューティング・モグラたたきは操作ボタンで実写映像を開始。
 // Ver.1.8.5: 2頁チラシと音声設定を連動。
@@ -8,7 +8,7 @@ let games, choose, availableOriginal, cardRun, cardFrame, paintCard, createRoomR
 let dependencies;
 function loadDependencies() {
   if (!dependencies) dependencies = Promise.all([
-    import('./games.js?v=199'), import('./cards.js'), import('./room-roulette.js?v=202'), import('./beyblade.js?v=204')
+    import('./games.js?v=199'), import('./cards.js'), import('./room-roulette.js?v=205'), import('./beyblade.js?v=205')
   ]).then(([g,c,r,b]) => {
     if (!g.games || typeof g.choose !== 'function' || typeof g.availableOriginal !== 'function' ||
         typeof c.cardRun !== 'function' || typeof c.cardFrame !== 'function' || typeof c.paintCard !== 'function') {
@@ -48,7 +48,7 @@ const state = {
 };
 
 const seen = { original: new Set(), cards: new Set(), secret: new Set() };
-const SECRET_GAME = { name: 'ベイブレード', seconds: 22, effect: 'beyblade' };
+const SECRET_GAME = { name: 'ベイブレード', seconds: 11.2, effect: 'beyblade' };
 
 let current = null;
 let serial = 0;
@@ -428,8 +428,10 @@ function reveal() {
   }
 
   if(c.effect==='beyblade'){
-    c.bey=createBeyblade({root:$('panel-media'),sound,onFinish:ok=>{if(current===c&&c.phase==='playing')finish(ok);},onProgress:p=>{if(current===c)progress(p);},se});
-    message('ゴーシュート！で青いコマを操作しよう');
+    $('panel-title').textContent='シークレット遊戯';
+    $('play-info').textContent='シークレット遊戯を解放中…';
+    c.bey=createBeyblade({root:$('panel-media'),sound,onFinish:ok=>{if(current===c&&c.phase==='playing')finish(ok);},onProgress:p=>{if(current===c)progress(p);},onReveal:()=>{if(current!==c)return;$('panel-title').textContent=c.game.name;$('play-info').textContent=c.game.name;message('ゴーシュート！を押して実写バトル開始');},se});
+    message('黒い靄の向こうに、特別な遊戯が…');
     saveState(true);return;
   }
   if (c.effect === 'secret') {

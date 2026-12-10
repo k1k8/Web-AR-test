@@ -1,4 +1,4 @@
-// Ver.2.0.2: 抽選中は教室全体を実際の表示枠内に収め、決定後だけ接近。
+// Ver.2.0.5: 抽選中は教室全体を実際の表示枠内に収め、決定後だけ接近。
 const W=864,H=1156;
 const PHOTO=new URL('../assets/images/classroom-504.webp',import.meta.url).href;
 const preload=new Image();preload.src=PHOTO;
@@ -84,7 +84,9 @@ export function createRoomRoulette({stage,category,game,available}){
     if(phase!=='zoom'){phase='zoom';se('zoom');}root.dataset.phase=phase;
     const p=Math.min(1,Math.max(0,(t-WIN_END)/(ROOM_DURATION-WIN_END))),ease=p*p*(3-2*p),s=spots[winner];
     if(!failed&&!reduced){const scale=1+(s.zoom-1)*ease;const clamp=(n,max)=>Math.max(-max,Math.min(max,n));const x=clamp((.5-s.x/W)*fw*scale*ease,Math.max(0,(fw*scale-vw)/2)),y=clamp((.5-s.y/H)*fh*scale*ease,Math.max(0,(fh*scale-vh)/2));frame.style.transform=`translate(${x}px,${y}px) scale(${scale})`;}
-    caption.style.opacity=String(1-Math.min(1,p*1.5));flash.style.opacity=reduced?'0':String(Math.max(0,(p-.76)/.24));
+    caption.style.opacity=String(1-Math.min(1,p*1.5));
+    if(winner==='secret'){flash.style.background='radial-gradient(ellipse at center,#17101e,#050407 68%,#000)';flash.style.opacity=reduced?'0':String(Math.min(1,Math.max(0,(p-.42)/.58)));}
+    else flash.style.opacity=reduced?'0':String(Math.max(0,(p-.76)/.24));
   }
   update(0);
   return {update,remove:()=>{observer?.disconnect();window.removeEventListener('resize',measure);window.visualViewport?.removeEventListener('resize',measure);root.remove();},winner};
