@@ -1,4 +1,4 @@
-// Ver.1.9.3: 写真上の各遊戯を一つずつ発光、決定した遊戯へ接近。
+// Ver.2.0.2: 抽選中は教室全体を実際の表示枠内に収め、決定後だけ接近。
 const W=864,H=1156;
 const PHOTO=new URL('../assets/images/classroom-504.webp',import.meta.url).href;
 const preload=new Image();preload.src=PHOTO;
@@ -18,8 +18,8 @@ const svgNS='http://www.w3.org/2000/svg';
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e;}
 function css(){if(document.getElementById('room193-style'))return;const s=el('style');s.id='room193-style';s.textContent=`
 .room193{position:absolute;inset:0;z-index:4;background:#15100c;display:grid;place-items:center;overflow:hidden;color:#fff2d4;font-family:system-ui,sans-serif;isolation:isolate}
-.room193-window{position:absolute;inset:0;overflow:hidden;display:grid;place-items:center;background:#171310}
-.room193-frame{position:relative;width:min(100%,calc(100dvh * 864 / 1156));aspect-ratio:864/1156;max-height:100%;transform-origin:50% 50%;will-change:transform;flex:none}
+.room193-window{position:absolute;inset:0;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#171310}
+.room193-frame{position:relative;width:0;height:0;min-width:0;min-height:0;transform-origin:50% 50%;will-change:transform;flex:none}
 .room193-photo,.room193-svg{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:fill}
 .room193-photo{filter:brightness(.80);transition:filter .2s}
 .room193-svg{overflow:visible;pointer-events:none}
@@ -51,9 +51,27 @@ export function createRoomRoulette({stage,category,game,available}){
   let last='',phase='',failed=false;const se=key=>window.GorakujouSE?.play(key);
   im.onerror=()=>{failed=true;viewport.replaceChildren(el('div','room193-fail','教室写真を読み込めませんでした。遊戯を抽選しています…'));};
   const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  let fw=frame.offsetWidth,fh=frame.offsetHeight,vw=viewport.clientWidth,vh=viewport.clientHeight;
-  const measure=()=>{fw=frame.offsetWidth;fh=frame.offsetHeight;vw=viewport.clientWidth;vh=viewport.clientHeight;};
-  const observer=typeof ResizeObserver==='function'?new ResizeObserver(measure):null;observer?.observe(viewport);observer?.observe(frame);window.addEventListener('resize',measure);
+  let fw=0,fh=0,vw=0,vh=0;
+  const hud=stage.querySelector('.hud');
+  // 画面の実寸からHUDと抽選名の領域を除き、写真とSVGを同じ比率で収める。
+  const measure=()=>{
+    const bounds=root.getBoundingClientRect();
+    if(!bounds.width||!bounds.height)return;
+    const top=hud?Math.max(0,hud.getBoundingClientRect().bottom-bounds.top+8):8;
+    const bottom=Math.max(0,bounds.bottom-caption.getBoundingClientRect().top+8);
+    // 極端に低い画面でも表示領域を確保。
+    const roomHeight=Math.max(1,bounds.height-top-bottom);
+    viewport.style.top=`${Math.min(top,bounds.height-1)}px`;
+    viewport.style.bottom=`${Math.max(0,bounds.height-Math.min(top,bounds.height-1)-roomHeight)}px`;
+    vw=viewport.clientWidth;vh=viewport.clientHeight;
+    const fit=Math.min(vw/W,vh/H);
+    fw=W*fit;fh=H*fit;
+    frame.style.width=`${fw}px`;frame.style.height=`${fh}px`;
+  };
+  const observer=typeof ResizeObserver==='function'?new ResizeObserver(measure):null;
+  observer?.observe(root);observer?.observe(caption);if(hud)observer?.observe(hud);
+  window.addEventListener('resize',measure);window.visualViewport?.addEventListener('resize',measure);
+  measure();
   function select(key){if(last===key)return;last=key;poly.setAttribute('points',spots[key].points);label.textContent=spots[key].label;}
   function update(t){
     if(t<STEP_END){if(phase!=='spin'){phase='spin';root.dataset.phase=phase;}
@@ -69,5 +87,5 @@ export function createRoomRoulette({stage,category,game,available}){
     caption.style.opacity=String(1-Math.min(1,p*1.5));flash.style.opacity=reduced?'0':String(Math.max(0,(p-.76)/.24));
   }
   update(0);
-  return {update,remove:()=>{observer?.disconnect();window.removeEventListener('resize',measure);root.remove();},winner};
+  return {update,remove:()=>{observer?.disconnect();window.removeEventListener('resize',measure);window.visualViewport?.removeEventListener('resize',measure);root.remove();},winner};
 }
