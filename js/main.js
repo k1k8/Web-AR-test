@@ -53,7 +53,7 @@ let serial = 0;
 let lastFrame = 0;
 let sound = false;
 let musicVolume=20;
-const musicKey='gorakujou-bgm-volume-v1';
+const musicKey='gorakujou-demo201-bgm-volume-v1';
 try{const v=localStorage.getItem(musicKey);if(v!==null&&Number.isFinite(Number(v)))musicVolume=Math.max(0,Math.min(100,Number(v)));}catch{}
 const musicInputs=[];
 function addVolume(after){const label=document.createElement('label');label.className='bgm199-volume';const title=document.createElement('span');title.textContent='BGM音量';const input=document.createElement('input');input.type='range';input.min='0';input.max='100';input.step='5';input.value=String(musicVolume);input.setAttribute('aria-label','BGM音量');const value=document.createElement('output');value.textContent=musicVolume+'%';label.append(title,input,value);after.after(label);musicInputs.push({input,value,label});input.addEventListener('input',()=>{musicVolume=Number(input.value);try{localStorage.setItem(musicKey,String(musicVolume));}catch{}syncMusic();if(sound)window.GorakujouSE?.unlock();});}

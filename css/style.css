@@ -52,3 +52,6 @@
 /* v1.9.7 特別御招待券 */
 .ticket-claim-open{display:block;width:100%;min-height:48px;padding:10px 6px;border:3px double #fff0b0;border-radius:4px;background:linear-gradient(120deg,#8b4e10,#a66c17,#815014);color:#fff8e1;font-weight:700;font-size:clamp(16px,4.5vw,20px);box-shadow:0 3px 8px #6f431c55;touch-action:manipulation}
 .ticket-claim-open:disabled{opacity:.65;cursor:wait}#ticket-code-box{margin-top:12px;padding:10px 5px;background:#fff9e8;border:1px solid #b58a46}#ticket-code{font-family:monospace;font-size:clamp(13px,3.7vw,17px);letter-spacing:.025em;word-spacing:.25em;line-height:1.7;user-select:all}#ticket-code-box canvas{max-width:100%}
+
+/* Ver.2.0.1: 来場者への1人1端末案内 */
+.one-device-notice{border:1px solid #a87d4f;background:#fff3d477;color:#59372a;padding:10px 9px;margin:14px 0;font-size:12px;line-height:1.65;text-align:center;overflow-wrap:anywhere}.one-device-notice strong{color:#842820;font-size:14px}

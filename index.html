@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#782b22">
   <title>娯楽場 | 御招待券</title>
-  <link rel="stylesheet" href="css/style.css?v=197">
+  <link rel="stylesheet" href="css/style.css?v=201">
   <link rel="stylesheet" href="css/flyer.css?v=187">
   <link rel="stylesheet" href="css/audio-199.css?v=199">
   <script type="importmap">
@@ -17,14 +17,12 @@
     }
   }
   </script>
-  <script defer src="js/ticket-config.js?v=200"></script>
+  <script defer src="js/ticket-config.js?v=demo201"></script>
   <script defer src="js/creators.js?v=200"></script>
   <style>html.launch-pending body > :not(#launch-screen):not(script){display:none!important} #launch-screen[hidden]{display:none!important}</style>
   <link rel="stylesheet" href="css/launch.css?v=189">
-  <script defer src="js/identity.js?v=196"></script>
-  <script defer src="js/config-check.js?v=200"></script>
-  <script defer src="js/launch.js?v=200"></script>
-</head>
+  <script defer src="js/launch.js?v=demo201"></script>
+<style>.demo-banner{background:#782b21;color:#fff9e8;padding:6px;border-radius:4px;font-size:12px;letter-spacing:.03em}.demo-controls{margin:10px auto;font-size:12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px}.demo-controls select{max-width:100%;font:inherit;padding:6px;background:#fff5db;color:#38271b;border:1px solid #a88a55;border-radius:5px}</style></head>
 <body>
   <main id="launch-screen" class="launch-screen" aria-labelledby="launch-title">
     <article class="launch-paper">
@@ -37,18 +35,21 @@
       <p id="launch-date" hidden></p>
       <p id="launch-countdown" hidden></p>
       <button id="launch-retry" type="button" class="launch-retry" hidden>公開状況を再確認する</button>
+      <p class="one-device-notice"><strong>お一人様につき、1端末のみ</strong><br>スマートフォン・タブレット等を複数お持ちの場合も、いずれか1台でご参加ください。複数の端末・ブラウザでの招待券取得はご遠慮ください。</p>
       <p class="launch-foot">遊戯場所　504教室</p>
       <noscript>JavaScriptを有効にしてご覧ください。</noscript>
     </article>
   </main>
   <main id="entrance" class="entrance">
     <article class="ticket">
-      <div class="ticket-inner">
+      <div class="ticket-inner"><div class="demo-banner">先生向けデモ・本番発券なし</div>
+        <div class="demo-controls"><label for="demo-ticket-select">テスト券切り替え</label><select id="demo-ticket-select"><option value="39">通常券 No.0039</option><option value="50">キリ番 No.0050</option><option value="100">キリ番 No.0100</option></select><button type="button" class="ticket-retry" id="demo-ticket-new">新しいデモ券にする</button></div>
         <div class="eyebrow">学園祭 特別御招待券</div>
         <h1>娯楽場</h1>
         <div class="ornament"><i></i><span>◆</span><i></i></div>
         <p class="welcome">ようこそ。<br>もう一つの娯楽場へ。</p>
         <p class="tagline">紙の向こうに、遊びの世界。</p>
+        <p class="one-device-notice"><strong>お一人様につき、1端末のみ</strong><br>スマートフォン・タブレット等を複数お持ちの場合も、いずれか1台でご参加ください。複数の端末・ブラウザでの招待券取得はご遠慮ください。</p>
         <section id="ticket-number-box" class="ticket-number-box" aria-label="御招待番号">
           <div class="ticket-number-label">御 招 待 番 号</div>
           <div id="ticket-number" class="ticket-number" aria-live="polite">No. ----</div>
