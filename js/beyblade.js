@@ -1,4 +1,4 @@
-// Ver.2.0.5: secret fog reveal, then GO SHOOT directly plays the real battle.
+// Ver.2.0.6: secret fog reveal, then GO SHOOT directly plays the real battle.
 export function createBeyblade({root,sound,onFinish,onProgress,se,onReveal}) {
   const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e;};
   const wrap=el('div','','bey205'); const style=el('style');style.textContent=`
@@ -18,7 +18,7 @@ export function createBeyblade({root,sound,onFinish,onProgress,se,onReveal}) {
 .bey205-fog.release{background:transparent}.bey205-fog.release i:nth-child(1){transform:translate(-75%,-28%) scale(1.6);opacity:0}.bey205-fog.release i:nth-child(2){transform:translate(75%,-26%) rotate(130deg) scale(1.6);opacity:0}.bey205-fog.release i:nth-child(3){transform:translate(0,82%) rotate(-55deg) scale(1.6);opacity:0}.bey205-fog.release strong{opacity:0}
 @media(prefers-reduced-motion:reduce){.bey205-fog,.bey205-fog i,.bey205-fog strong{transition:none}}
 `;wrap.append(style);
-  const board=el('div','','bey205-board'),video=el('video');video.playsInline=true;video.setAttribute('playsinline','');video.setAttribute('webkit-playsinline','');video.setAttribute('disablepictureinpicture','');video.preload='auto';video.muted=!sound;video.defaultMuted=!sound;video.poster='assets/videos/beyblade-standby.webp?v=205';video.src='assets/videos/beyblade.mp4?v=205';video.setAttribute('aria-label','実写ベイブレード対戦映像');
+  const board=el('div','','bey205-board'),video=el('video');video.playsInline=true;video.setAttribute('playsinline','');video.setAttribute('webkit-playsinline','');video.setAttribute('disablepictureinpicture','');video.preload='auto';video.muted=!sound;video.defaultMuted=!sound;video.poster='assets/videos/beyblade-standby.webp?v=206';video.src='assets/videos/beyblade.mp4?v=206';video.setAttribute('aria-label','実写ベイブレード対戦映像');
   const count=el('div','','bey205-count');count.hidden=true;board.append(video,count);
   const info=el('div','シークレット遊戯を解放中…','bey205-info'),primary=el('button','ゴーシュート！');primary.type='button';primary.disabled=true;primary.hidden=true;
   const fog=el('div','','bey205-fog');fog.setAttribute('aria-hidden','true');for(let i=0;i<3;i++)fog.append(el('i'));fog.append(el('strong','◆ SECRET 解放 ◆'));wrap.append(board,info,primary,fog);root.replaceChildren(wrap);
