@@ -615,6 +615,10 @@ const target = prizes[0];
 let phase = 'loading';
 let opened = false;
 let modelSettled = false;
+let modelTimer = null;
+let modelAttempt = 0;
+const modelActions = document.getElementById('model-actions');
+const modelHint = document.querySelector('.control-hint');
 let cycle;
 function emit(type, extra={}) {
   if (window.parent !== window && location.origin !== 'null') {
@@ -647,7 +651,7 @@ function win(alreadyOpened=false, restoredWin=false) {
 }
 function startCycle() {
   if (modelSettled) return;
-  modelSettled=true; clearTimeout(modelTimer);
+  modelSettled=true; clearTimeout(modelTimer); modelActions.hidden=true;
   if (restored) { win(checkpoint==='opened', true); return; }
   let dropY=CLAW_DROP_Y;
   // Match the original animated claw tip height where available. The capsule remains directly below the arm.
@@ -676,15 +680,64 @@ grab.addEventListener('click',()=>{
   cycle.grab();
 });
 window.addEventListener('pagehide',()=>fanfare.stop());
-// original 3D cabinet is drawn immediately; the lightweight real GLB is loaded before auto positioning.
-const modelTimer=setTimeout(()=>{modelStatusEl.textContent='軽量3本爪（読込待ち終了）';startCycle();},10000);
-if(restored){modelStatusEl.textContent='獲得状態を復元';startCycle();}
-else new GLTFLoader().load(new URL('./models/1arm.glb',import.meta.url).href,gltf=>{
+// 2.0.3: keep waiting for the original GLB, even on slower mobile connections.
+// Never silently switch to the temporary arm on a timeout or loader error.
+function modelWaiting(message) {
+  setStatus(message);
+  modelStatusEl.textContent=message;
+  modelActions.hidden=false;
+}
+function loadOriginalClaw() {
   if(modelSettled)return;
-  try{const imported=buildGLBClaw(gltf);imported.setOpen(clawOpen);clawRig.remove(clawModel.root);clawRig.add(imported.root);clawModel=imported;modelStatusEl.textContent='本家3本爪GLB（AR軽量版）';}
-  catch(e){console.warn('GLB setup:',e);modelStatusEl.textContent='軽量3本爪';}
+  const attempt=++modelAttempt;
+  clearTimeout(modelTimer);
+  modelActions.hidden=true;
+  modelStatusEl.textContent='本家3本爪を読み込み中';
+  setStatus('本家3本爪の3Dモデルを読み込み中…');
+  modelTimer=setTimeout(()=>{
+    if(modelSettled||attempt!==modelAttempt)return;
+    modelWaiting('アームの読み込みに時間がかかっています。待機または再試行できます。');
+  },12000);
+  const url=new URL('./models/1arm.glb',import.meta.url);
+  url.searchParams.set('v','203');
+  if(attempt>1)url.searchParams.set('retry',String(attempt));
+  const failed=err=>{
+    if(modelSettled||attempt!==modelAttempt)return;
+    clearTimeout(modelTimer);
+    console.warn('GLB load/setup:',err);
+    modelWaiting('本家アームを読み込めませんでした。再試行するか簡易アームを選んでください。');
+  };
+  new GLTFLoader().load(url.href,gltf=>{
+    if(modelSettled||attempt!==modelAttempt)return;
+    try {
+      const imported=buildGLBClaw(gltf);
+      imported.setOpen(clawOpen);
+      clawRig.add(imported.root);
+      clawRig.remove(clawModel.root);
+      clawModel=imported;
+      modelStatusEl.textContent='本家3本爪GLB';
+      modelHint.textContent='本家3本爪・読込完了｜①②は自動移動。準備ができたら押してね。';
+      startCycle();
+    } catch(e) { failed(e); }
+  },event=>{
+    if(modelSettled||attempt!==modelAttempt||!modelActions.hidden)return;
+    const loaded=Number(event.loaded)||0;
+    if(event.lengthComputable&&event.total>0){
+      const percent=Math.min(100,Math.floor(loaded/event.total*100));
+      setStatus(percent===100?'3Dモデルを展開中…':`本家3本爪を読み込み中… ${percent}%`);
+    }else if(loaded>0){setStatus(`本家3本爪を読み込み中… ${(loaded/1048576).toFixed(1)} MB`);}
+  },failed);
+}
+document.getElementById('model-retry').addEventListener('click',loadOriginalClaw);
+document.getElementById('model-fallback').addEventListener('click',()=>{
+  if(modelSettled)return;
+  ++modelAttempt;
+  modelStatusEl.textContent='簡易3本爪（手動選択）';
+  modelHint.textContent='簡易アームで体験中｜①②は自動移動。準備ができたら押してね。';
   startCycle();
-},undefined,err=>{console.warn('GLB load:',err);modelStatusEl.textContent='軽量3本爪';startCycle();});
+});
+if(restored){modelStatusEl.textContent='獲得状態を復元';startCycle();}
+else loadOriginalClaw();
 const clock=new THREE.Clock();
 function animate(){
   requestAnimationFrame(animate);

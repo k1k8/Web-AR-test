@@ -6,6 +6,11 @@
   <meta name="theme-color" content="#f5edf9">
   <title>MINI CRANE | 3Dクレーンゲーム</title>
   <link rel="stylesheet" href="assets/crane/style.css?v=184">
+  <link rel="preload" as="fetch" href="assets/crane/models/1arm.glb?v=203" crossorigin="anonymous">
+  <style>
+    #model-actions:not([hidden]){display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin-top:8px;pointer-events:auto}
+    #model-actions button{border:1px solid #e3c9e7;border-radius:8px;background:#fff;color:#674783;padding:7px 10px;font-size:12px;font-weight:700;touch-action:manipulation}
+  </style>
   <script type="importmap">
   {
     "imports": {
@@ -30,6 +35,10 @@
   <section class="message-board" aria-live="polite">
     <div class="message-kicker">体験プレイ / GAME STATUS</div>
     <div id="status">3Dゲームを準備しています…</div>
+    <div id="model-actions" hidden>
+      <button id="model-retry" type="button">アーム再読み込み</button>
+      <button id="model-fallback" type="button">簡易アームで続ける</button>
+    </div>
   </section>
 
   <section class="control-deck" aria-label="ARクレーン操作">
@@ -72,7 +81,7 @@
   </section>
 
   <div class="footer-note">3D MODEL : <span id="model-status">GLB読み込み中（仮アームを表示）</span> | AR体験・実物景品とは別</div>
-  <script type="module" src="assets/crane/main.js?v=186"></script>
+  <script type="module" src="assets/crane/main.js?v=203"></script>
   <script>setTimeout(()=>{if(!window.__craneARStarted){document.getElementById('status').textContent='3Dの起動に失敗しました。通信・WebGLを確認し、AR画面に戻って再試行してください。';}},15000);</script>
 </body>
 </html>
