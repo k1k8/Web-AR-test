@@ -8,7 +8,7 @@ let games, choose, availableOriginal, cardRun, cardFrame, paintCard, createRoomR
 let dependencies;
 function loadDependencies() {
   if (!dependencies) dependencies = Promise.all([
-    import('./games.js?v=199'), import('./cards.js'), import('./room-roulette.js?v=206'), import('./beyblade.js?v=206')
+    import('./games.js?v=199'), import('./cards.js'), import('./room-roulette.js?v=207'), import('./beyblade.js?v=206')
   ]).then(([g,c,r,b]) => {
     if (!g.games || typeof g.choose !== 'function' || typeof g.availableOriginal !== 'function' ||
         typeof c.cardRun !== 'function' || typeof c.cardFrame !== 'function' || typeof c.paintCard !== 'function') {
