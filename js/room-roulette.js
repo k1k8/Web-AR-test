@@ -1,4 +1,4 @@
-// Ver.2.0.5: 抽選中は教室全体を実際の表示枠内に収め、決定後だけ接近。
+// Ver.2.0.7: 504教室のシークレット位置に黒い靄を復活。既存の抽選・ズームを維持。
 const W=864,H=1156;
 const PHOTO=new URL('../assets/images/classroom-504.webp',import.meta.url).href;
 const preload=new Image();preload.src=PHOTO;
@@ -16,6 +16,23 @@ const STEP_END=4.15, WIN_END=4.95;
 const order=['crane','shooting','mole','pyonko','cards','secret'];
 const svgNS='http://www.w3.org/2000/svg';
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e;}
+function svgEl(tag,attrs={}){const e=document.createElementNS(svgNS,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));return e;}
+// 靄は写真と同じ座標系・同じ拡大率で移動。抽選枠は靄の上に描画。
+function addSecretFog(svg){
+  const defs=svgEl('defs');
+  const blur=svgEl('filter',{id:'room207-fog-blur',x:'-25%',y:'-100%',width:'150%',height:'300%','color-interpolation-filters':'sRGB'});
+  blur.append(svgEl('feGaussianBlur',{stdDeviation:9}));
+  const gradient=svgEl('radialGradient',{id:'room207-fog-gradient'});
+  for(const [offset,color,opacity] of [['0%','#29242f',.98],['36%','#100e16',.98],['69%','#050406',.90],['100%','#050406',0]])gradient.append(svgEl('stop',{offset,'stop-color':color,'stop-opacity':opacity}));
+  defs.append(blur,gradient);svg.append(defs);
+  const fog=svgEl('g',{class:'room207-fog'});
+  fog.append(svgEl('polygon',{points:spots.secret.points,fill:'#08070a','fill-opacity':.98,filter:'url(#room207-fog-blur)'}));
+  const clouds=svgEl('g',{class:'room207-clouds'});
+  for(const [cx,cy,rx,ry,angle] of [[211,594,76,39,-9],[281,586,93,40,-8],[368,580,99,39,-6],[466,573,80,36,-7],[343,604,128,29,-7]]){
+    clouds.append(svgEl('ellipse',{cx,cy,rx,ry,fill:'url(#room207-fog-gradient)',transform:`rotate(${angle} ${cx} ${cy})`}));
+  }
+  fog.append(clouds);svg.append(fog);
+}
 function css(){if(document.getElementById('room193-style'))return;const s=el('style');s.id='room193-style';s.textContent=`
 .room193{position:absolute;inset:0;z-index:4;background:#15100c;display:grid;place-items:center;overflow:hidden;color:#fff2d4;font-family:system-ui,sans-serif;isolation:isolate}
 .room193-window{position:absolute;inset:0;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#171310}
@@ -23,6 +40,10 @@ function css(){if(document.getElementById('room193-style'))return;const s=el('st
 .room193-photo,.room193-svg{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:fill}
 .room193-photo{filter:brightness(.80);transition:filter .2s}
 .room193-svg{overflow:visible;pointer-events:none}
+.room207-fog{pointer-events:none}
+.room207-clouds{animation:room207-breathe 2.4s ease-in-out infinite alternate}
+@keyframes room207-breathe{from{opacity:.76}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.room207-clouds{animation:none}}
 .room193-glow{fill:#ffda5530;stroke:#ffdf7a;stroke-width:4;stroke-linejoin:round;filter:drop-shadow(0 0 6px #ffbe2b) drop-shadow(0 0 13px #ffca55);vector-effect:non-scaling-stroke}
 .room193[data-phase=win] .room193-glow,.room193[data-phase=zoom] .room193-glow{fill:#fff1a54d;stroke:#fff5c1;stroke-width:5;filter:drop-shadow(0 0 8px #ffdf5e) drop-shadow(0 0 16px #ffc340)}
 .room193[data-secret=true][data-phase=win] .room193-glow,.room193[data-secret=true][data-phase=zoom] .room193-glow{fill:#dfb4ff55;stroke:#f1d1ff;filter:drop-shadow(0 0 8px #c084fc) drop-shadow(0 0 18px #f6cfff)}
@@ -39,6 +60,7 @@ export function createRoomRoulette({stage,category,game,available}){
   const viewport=el('div','room193-window'), frame=el('div','room193-frame');
   const im=el('img','room193-photo');im.alt='学園祭の504教室';im.src=PHOTO;
   const svg=document.createElementNS(svgNS,'svg');svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('class','room193-svg');svg.setAttribute('aria-hidden','true');
+  addSecretFog(svg);
   const poly=document.createElementNS(svgNS,'polygon');poly.setAttribute('class','room193-glow');svg.append(poly);
   frame.append(im,svg);viewport.append(frame);
   const caption=el('div','room193-caption'), sub=el('span',null,'◆ 御遊戯抽選 ◆'), label=el('strong',null,'何が出るかお楽しみ！');caption.append(sub,label);
